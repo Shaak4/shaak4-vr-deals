@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Shaak4 VR Deals")]
 [assembly: AssemblyCompany("Shaak4 VR")]
-[assembly: AssemblyVersion("1.2.5.0")]
+[assembly: AssemblyVersion("1.2.6.0")]
 
 static class Setup
 {
@@ -62,7 +62,7 @@ static class Setup
             "2. Pulsa «Finalizar retirada» para borrar los archivos que copió este asistente y quitar su entrada de Agregar o quitar programas." :
             "Apoya al canal Shaak4. Si usas un código o enlace de afiliado, Shaak4 puede recibir una comisión o ventaja de creador.\r\n\r\n" +
             "Firefox · Abre la ficha de Mozilla Add-ons en Firefox. Revisa sus permisos y confirma allí con «Añadir a Firefox». Requiere conexión a Internet.\r\n\r\n" +
-            "Chrome · Copia la edición 1.1.3 de Chrome. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon, AliExpress y Pimax muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
+            "Chrome · Copia la edición 1.1.4 de Chrome. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon, AliExpress y Pimax muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
             "Para cargarla en Chrome, activa «Modo de desarrollador» en Extensiones, pulsa «Cargar descomprimida» y pega la ruta con Ctrl+V. Al continuar con Chrome, el asistente copia esa ruta al portapapeles y abre la pestaña Extensiones.\r\n\r\n" +
             "El asistente se registra para tu usuario en Agregar o quitar programas. Desde allí podrás abrir el asistente de retirada y quitar la extensión desde el navegador.");
         AddTab(tabs, "Cupones y afiliados de Chrome", ReadResource("actividad.txt"));
@@ -329,7 +329,7 @@ static class Setup
         {
             key.SetValue("DisplayName", Name);
             key.SetValue("Publisher", "Shaak4 VR");
-            key.SetValue("DisplayVersion", "1.2.5");
+            key.SetValue("DisplayVersion", "1.2.6");
             key.SetValue("DisplayIcon", Installed);
             key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);

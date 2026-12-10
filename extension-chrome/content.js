@@ -22,7 +22,7 @@
     if(info.kind==='amazon'&&/^\/(dp|gp\/product)\//.test(location.pathname)){try{var u=new URL(location.href);u.searchParams.set('tag',info.tag);href=u.toString();}catch(e){}}
     var title='Apoya a Shaak4 en '+info.name;
     var sub=info.kind==='amazon'?'Abre este producto con nuestro enlace de afiliado. El precio es el mismo para ti.':
-      info.kind==='pimax'?'Si compras a través del enlace de afiliado, Shaak4 puede recibir una comisión.':
+      info.kind==='pimax'?'Para que tu compra pueda contar como referido de Shaak4, abre este enlace antes de comprar. Shaak4 puede recibir una comisión.':
       'Abre nuestra selección de ofertas con el enlace de afiliado. El precio es el mismo para ti.';
     var cta=info.kind==='amazon'?'Abrir con enlace Shaak4':
       info.kind==='pimax'?'Abrir Pimax con enlace de afiliado':'Abrir ofertas Shaak4';

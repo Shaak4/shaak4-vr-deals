@@ -10,7 +10,7 @@ En páginas de producto compatibles de Amazon.es se conserva la URL y se añade 
 AliExpress — https://s.click.aliexpress.com/e/_EG4qGiV
 
 Pimax — https://pimax.com/?ref=pixmiwfe&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro
-Se abre la portada de Pimax en una pestaña nueva cuando pulsas el aviso. La página puede atribuir la visita a Shaak4 con ref=pixmiwfe. La extensión recuerda durante la sesión de Chrome si pulsaste el botón o visitaste una página de Pimax con esa referencia, y oculta el aviso.
+Se abre la portada de Pimax en una pestaña nueva cuando pulsas el aviso. Para que la compra pueda atribuirse a Shaak4, abre este enlace antes de comprar. Pimax recibe la referencia ref=pixmiwfe. La extensión recuerda durante la sesión de Chrome si pulsaste el botón o visitaste una página de Pimax con esa referencia, y oculta el aviso.
 
 DATOS Y CONEXIONES
 La extensión inspecciona el dominio, la URL en Amazon y los elementos de la página necesarios para detectar campos y botones. Comprueba si el campo elegido ya contiene texto para evitar sobrescribirlo. El código incluido no incorpora telemetría propia ni envía historial, datos de cuenta o datos de pago a Shaak4. El instalador funciona sin conexión y Chrome puede conectarse a sus servicios habituales.
