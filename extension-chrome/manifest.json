@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Shaak4 VR Deals (Auto)",
-  "version": "1.2.6",
-  "description": "Versión privada autoaplicada. Códigos de Shaak4 en 12 tiendas, tarjetas de Amazon, AliExpress y Pimax y soporte del modal de Meta. No finaliza compras.",
-  "background": { "service_worker": "background.js" },
+  "version": "1.2.7",
+  "description": "Cupones automáticos en tiendas compatibles, enlaces de afiliado y soporte del modal de Meta.",
+  "background": {
+    "service_worker": "background.js"
+  },
   "permissions": [
     "storage",
     "activeTab",
@@ -39,7 +41,11 @@
     "https://amazon.es/*",
     "https://*.amazon.es/*",
     "https://aliexpress.com/*",
-    "https://*.aliexpress.com/*"
+    "https://*.aliexpress.com/*",
+    "https://pccomponentes.com/*",
+    "https://*.pccomponentes.com/*",
+    "https://humblebundle.com/*",
+    "https://*.humblebundle.com/*"
   ],
   "icons": {
     "16": "icons/icon16.png",
@@ -82,7 +88,11 @@
         "https://amazon.es/*",
         "https://*.amazon.es/*",
         "https://aliexpress.com/*",
-        "https://*.aliexpress.com/*"
+        "https://*.aliexpress.com/*",
+        "https://pccomponentes.com/*",
+        "https://*.pccomponentes.com/*",
+        "https://humblebundle.com/*",
+        "https://*.humblebundle.com/*"
       ],
       "js": [
         "content.js"

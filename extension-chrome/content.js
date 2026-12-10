@@ -1,6 +1,6 @@
 (() => {
   const STORES=[{"name":"Meta Quest","hosts":["meta.com","oculus.com"],"code":"GRATIS"},{"name":"KAT WALK VR","hosts":["kat-vr.com"],"code":"SHAAK"},{"name":"MAECKER","hosts":["maeckervr.com"],"code":"SHAAKVR"},{"name":"INFINITYONE3D","hosts":["infinityone3d.com"],"code":"SHAAK"},{"name":"AMVR","hosts":["amvrshop.com"],"code":"SHAAK4"},{"name":"VRCOVER","hosts":["vrcover.com"],"code":"SHAAK4VRQ3"},{"name":"ANNAPRO","hosts":["annapro.com"],"code":"SHAAK4VR"},{"name":"VRROCK","hosts":["vr-rock.com"],"code":"SHAAK4"},{"name":"VROPTICIAN","hosts":["vroptician.com"],"code":"SHAAK4"},{"name":"KIWI DESIGN","hosts":["kiwidesign.com"],"code":"SHAAK4"},{"name":"SKOLVR","hosts":["skolvr.com"],"code":"SHAAK4"},{"name":"PIMAX","hosts":["pimax.com"],"code":"SHAAK4"}];
-  const LINKS=[{"name":"Amazon","hosts":["amazon.es"],"url":"https://amzn.to/48RcLUE","tag":"shaak4-21","kind":"amazon"},{"name":"AliExpress","hosts":["aliexpress.com"],"url":"https://s.click.aliexpress.com/e/_EG4qGiV","kind":"aliexpress"},{"name":"Pimax","hosts":["pimax.com"],"url":"https://pimax.com/?ref=pixmiwfe&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro","kind":"pimax"}];
+  const LINKS=[{"name":"Amazon","hosts":["amazon.es"],"url":"https://amzn.to/48RcLUE","tag":"shaak4-21","kind":"amazon"},{"name":"AliExpress","hosts":["aliexpress.com"],"url":"https://s.click.aliexpress.com/e/_EG4qGiV","kind":"aliexpress"},{"name":"Pimax","hosts":["pimax.com"],"url":"https://pimax.com/?ref=pixmiwfe&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro","kind":"pimax"},{"name":"PcComponentes","hosts":["pccomponentes.com"],"url":"https://tidd.ly/4CNiLxr","kind":"pccomponentes"},{"name":"Humble Bundle","hosts":["humblebundle.com"],"url":"https://humblebundleinc.sjv.io/bkrxMg","kind":"humblebundle"}];
   const ext=(typeof browser!=='undefined')?browser:chrome;
   const host=location.hostname.toLowerCase();
   function isMobileWidth(){return window.innerWidth<600;}
@@ -38,13 +38,14 @@
     var href=info.url;
     if(info.kind==='amazon'){try{var u=new URL(location.href);u.searchParams.set('tag',info.tag);href=u.toString();}catch(e){}}
     var heading='Apoya a Shaak4 en '+info.name;
-    var sub=info.kind==='pimax'?
-      'Para que tu compra pueda contar como referido de Shaak4, abre este enlace antes de comprar. Shaak4 puede recibir una comisión.':
-      'Abre este producto con nuestro enlace de afiliado. El precio es el mismo para ti.';
+    var productLink=info.kind==='amazon'||info.kind==='aliexpress';
+    var sub=productLink?'Abre este producto con nuestro enlace de afiliado. El precio es el mismo para ti.':
+      'Para que tu compra pueda contar como referido de Shaak4, abre este enlace antes de comprar. Shaak4 puede recibir una comisión.';
     var cta=info.kind==='amazon'?'Abrir con enlace Shaak4':
-      info.kind==='pimax'?'Abrir Pimax con enlace de afiliado':'Abrir producto con Shaak4';
-    var tiny=info.kind==='amazon'?'Enlace de afiliado · tag=shaak4-21':
-      info.kind==='pimax'?'Enlace de afiliado · ref=pixmiwfe':'Enlace de afiliado · AliExpress Influencer';
+      info.kind==='aliexpress'?'Abrir producto con Shaak4':'Abrir '+info.name+' con enlace de afiliado';
+    var detail=info.kind==='amazon'?'tag='+info.tag:
+      info.kind==='aliexpress'?'AliExpress Influencer':info.kind==='pimax'?'ref=pixmiwfe':new URL(info.url).hostname;
+    var tiny='Enlace de afiliado · '+detail;
     var h=document.createElement('div');h.id='shaak4-link-host';h.style.cssText='position:fixed;right:'+(isMobileWidth()?'12px':'22px')+';bottom:'+(isMobileWidth()?'90px':'22px')+';z-index:2147483647;width:min(340px,calc(100vw - '+(isMobileWidth()?'24px':'32px')+'));';
     var s=h.attachShadow({mode:'open'});
     var style=document.createElement('style');style.textContent='*{box-sizing:border-box}.card{position:relative;background:linear-gradient(160deg,#102c3c,#07161f);border:1px solid rgba(255,222,89,.4);border-radius:16px;padding:16px;color:#fff;font:13px/1.45 system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.5)}.brand{font-size:20px;font-weight:900;letter-spacing:-.03em}.dot{color:#ffde59}.close{position:absolute;top:8px;right:10px;border:0;background:transparent;color:rgba(255,255,255,.45);font:700 16px system-ui;cursor:pointer}.title{font-weight:800;margin:8px 0 4px;font-size:14px}.sub{color:rgba(255,255,255,.6);font-size:12px;margin:0 0 12px}.cta{display:block;text-align:center;background:#ffde59;color:#0f2837;text-decoration:none;font-weight:900;border-radius:999px;padding:10px 12px;font-size:12px}.cta:hover{background:#ffe67a}.tiny{color:rgba(255,255,255,.38);font-size:10px;margin:9px 0 0}.card.compact .brand,.card.compact .tiny{display:none}.card.compact .title{margin-top:0}.card.compact{padding:12px}';s.appendChild(style);var mobileStyle=document.createElement('style');mobileStyle.textContent='@media (max-width:600px){.close{top:2px;right:4px;min-width:36px;min-height:36px;font-size:20px}.cta,.copy{min-height:44px}}';s.appendChild(mobileStyle);

@@ -36,3 +36,7 @@ https://amazon.es/*
 https://*.amazon.es/*
 https://aliexpress.com/*
 https://*.aliexpress.com/*
+https://pccomponentes.com/*
+https://*.pccomponentes.com/*
+https://humblebundle.com/*
+https://*.humblebundle.com/*

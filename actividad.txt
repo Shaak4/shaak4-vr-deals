@@ -2,12 +2,16 @@ CUPONES AUTOMÁTICOS
 La autoaplicación está activada por defecto. La extensión busca campos de descuento en las tiendas compatibles, puede abrir la sección del cupón o el resumen del pedido, rellena un campo vacío e intenta pulsar el botón de aplicación. También busca cupones en el modal de compra de Meta y vuelve a comprobar la página al cambiar de producto. Muestra un aviso después de rellenar el código. Puedes apagar esta función desde el menú de la extensión.
 
 ENLACES DE AFILIADO
-Las tarjetas se muestran en páginas de producto compatibles de Amazon y AliExpress, y al visitar Pimax. Se abren al pulsar su botón. Tras usar o cerrar una tarjeta, la extensión guarda esa elección en la sesión de la pestaña. Shaak4 puede recibir una comisión o ventaja de creador.
+Las tarjetas se muestran en páginas de producto compatibles de Amazon y AliExpress, y al visitar Pimax, PcComponentes y Humble Bundle. Se abren al pulsar su botón. Tras usar o cerrar una tarjeta, la extensión guarda esa elección en la sesión de la pestaña. Shaak4 puede recibir una comisión o ventaja de creador.
 
 Amazon — abre el producto con el parámetro tag=shaak4-21.
 AliExpress — al pulsar el botón, abre https://s.click.aliexpress.com/e/_EG4qGiV e intenta mostrar el producto actual en esa pestaña.
 Pimax — https://pimax.com/?ref=pixmiwfe&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro
 Abre el enlace antes de comprar para que la compra pueda atribuirse a Shaak4. Si pulsas el botón o la extensión detecta la referencia, el aviso queda oculto durante la sesión de Chrome. También se ofrece el cupón SHAAK4.
+
+PcComponentes — https://tidd.ly/4CNiLxr
+Humble Bundle — https://humblebundleinc.sjv.io/bkrxMg
+Los enlaces de PcComponentes y Humble Bundle se abren en otra pestaña al pulsar el botón del aviso.
 
 DATOS Y CONEXIONES
 La extensión guarda el ajuste de cupones en el navegador e inspecciona el sitio y los campos necesarios para detectar el cupón. Las tiendas pueden usar sus propios sistemas de atribución.
