@@ -1,0 +1,92 @@
+{
+  "manifest_version": 3,
+  "name": "Shaak4 VR Deals (Auto)",
+  "version": "1.1.1",
+  "description": "Versión privada autoaplicada. Códigos de descuento de Shaak4 y enlaces de Amazon y AliExpress. No finaliza compras.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://meta.com/*",
+    "https://*.meta.com/*",
+    "https://oculus.com/*",
+    "https://*.oculus.com/*",
+    "https://kat-vr.com/*",
+    "https://*.kat-vr.com/*",
+    "https://maeckervr.com/*",
+    "https://*.maeckervr.com/*",
+    "https://infinityone3d.com/*",
+    "https://*.infinityone3d.com/*",
+    "https://amvrshop.com/*",
+    "https://*.amvrshop.com/*",
+    "https://vrcover.com/*",
+    "https://*.vrcover.com/*",
+    "https://annapro.com/*",
+    "https://*.annapro.com/*",
+    "https://vr-rock.com/*",
+    "https://*.vr-rock.com/*",
+    "https://vroptician.com/*",
+    "https://*.vroptician.com/*",
+    "https://kiwidesign.com/*",
+    "https://*.kiwidesign.com/*",
+    "https://skolvr.com/*",
+    "https://*.skolvr.com/*",
+    "https://pimax.com/*",
+    "https://*.pimax.com/*",
+    "https://amazon.es/*",
+    "https://*.amazon.es/*",
+    "https://aliexpress.com/*",
+    "https://*.aliexpress.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Shaak4 VR Deals (Auto)"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meta.com/*",
+        "https://*.meta.com/*",
+        "https://oculus.com/*",
+        "https://*.oculus.com/*",
+        "https://kat-vr.com/*",
+        "https://*.kat-vr.com/*",
+        "https://maeckervr.com/*",
+        "https://*.maeckervr.com/*",
+        "https://infinityone3d.com/*",
+        "https://*.infinityone3d.com/*",
+        "https://amvrshop.com/*",
+        "https://*.amvrshop.com/*",
+        "https://vrcover.com/*",
+        "https://*.vrcover.com/*",
+        "https://annapro.com/*",
+        "https://*.annapro.com/*",
+        "https://vr-rock.com/*",
+        "https://*.vr-rock.com/*",
+        "https://vroptician.com/*",
+        "https://*.vroptician.com/*",
+        "https://kiwidesign.com/*",
+        "https://*.kiwidesign.com/*",
+        "https://skolvr.com/*",
+        "https://*.skolvr.com/*",
+        "https://pimax.com/*",
+        "https://*.pimax.com/*",
+        "https://amazon.es/*",
+        "https://*.amazon.es/*",
+        "https://aliexpress.com/*",
+        "https://*.aliexpress.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

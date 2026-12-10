@@ -1,0 +1,28 @@
+# Shaak4 VR Deals para Windows
+
+**Apoya al canal Shaak4.** Shaak4 puede recibir una comisión o ventaja de creador si utilizas un código o enlace de afiliado.
+
+## Instalación
+
+Descarga **Instalar-Shaak4VR.exe** desde [Releases](../../releases/latest) y elige Firefox o Chrome. El ejecutable de Windows se distribuye sin firma digital. El asistente funciona para tu usuario y registra **Shaak4 VR Deals** en **Agregar o quitar programas**.
+
+- **Firefox.** El asistente abre Mozilla Add-ons. Revisa los permisos y pulsa **Añadir a Firefox** en el perfil donde quieras instalar la extensión. Mozilla ofrecía la versión 1.2.2 al comprobar la ficha. [Ficha y permisos de Firefox](https://addons.mozilla.org/es-ES/firefox/addon/shaak4-vr-deals/)
+- **Chrome.** El asistente copia el paquete 1.1.1 del ZIP en %LOCALAPPDATA%\Shaak4VRDealsSetup\extension y abre el gestor de extensiones. Activa **Modo de desarrollador**, pulsa **Cargar descomprimida** y selecciona esa carpeta. Usa **Copiar ruta de Chrome** en el asistente. Esta edición recibe actualizaciones manuales. [Distribución de extensiones de Chrome](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions)
+
+## Actividad, afiliados y privacidad
+
+La edición de Chrome activa los cupones automáticamente por defecto. En las tiendas compatibles observa cambios en la página, busca campos de descuento y puede abrir la sección de cupones, rellenar un campo vacío y pulsar **Aplicar**. En Meta, si no identifica un campo de cupón, también prueba con campos de texto visibles. Puedes apagar la autoaplicación desde el menú de la extensión. Cada tienda fija los descuentos y sus condiciones.
+
+Las tarjetas de afiliado de Amazon y AliExpress se muestran aunque desactives la autoaplicación. Puedes cerrarlas. Cuando pulsas una tarjeta se abre su enlace. En páginas compatibles de productos de Amazon.es el enlace añade o sustituye el parámetro **tag** por **shaak4-21**. Las tiendas pueden usar sus propias cookies y sistemas de atribución.
+
+La edición de Chrome guarda el ajuste de cupones mediante el almacenamiento sincronizable del navegador. El código incluido carece de telemetría propia. Consulta [actividad, códigos y enlaces](actividad.txt), [permisos y dominios](permisos.txt) y [política de privacidad](extension-chrome/privacy.html). Para Firefox, consulta los permisos y la política en la ficha de Mozilla.
+
+## Desinstalación
+
+1. En **Configuración → Aplicaciones → Aplicaciones instaladas** (o **Agregar o quitar programas**), busca **Shaak4 VR Deals** y pulsa **Desinstalar**.
+2. El asistente abre el gestor de extensiones del navegador que elijas. Pulsa **Quitar** en cada perfil donde añadiste la extensión.
+3. Pulsa **Finalizar retirada** en el asistente. Se borran los archivos de Chrome que copió y la entrada de Windows.
+
+## Código y compilación
+
+El código del instalador está en [Instalador.cs](Instalador.cs). [extension-chrome](extension-chrome) contiene los ocho archivos originales incluidos en el ejecutable. Ejecuta **Compilar.ps1** en Windows de 64 bits. El parámetro **--verificar** comprueba el recurso incorporado sin cambiar el perfil ni el Registro.

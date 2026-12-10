@@ -1,0 +1,37 @@
+La extensión usa Manifest V3 y declara estos permisos:
+
+• storage — guarda el interruptor de autoaplicación en chrome.storage.sync. Chrome puede sincronizarlo si el usuario tiene habilitada la sincronización.
+• activeTab — permite acceso temporal a la pestaña activa al interactuar con la extensión. Está declarado, aunque el código incluido no usa ese permiso directamente.
+
+Acceso permanente a los siguientes sitios HTTPS, incluido el dominio principal y sus subdominios. El script se ejecuta tras la carga de la página y también en marcos que coincidan:
+
+https://meta.com/*
+https://*.meta.com/*
+https://oculus.com/*
+https://*.oculus.com/*
+https://kat-vr.com/*
+https://*.kat-vr.com/*
+https://maeckervr.com/*
+https://*.maeckervr.com/*
+https://infinityone3d.com/*
+https://*.infinityone3d.com/*
+https://amvrshop.com/*
+https://*.amvrshop.com/*
+https://vrcover.com/*
+https://*.vrcover.com/*
+https://annapro.com/*
+https://*.annapro.com/*
+https://vr-rock.com/*
+https://*.vr-rock.com/*
+https://vroptician.com/*
+https://*.vroptician.com/*
+https://kiwidesign.com/*
+https://*.kiwidesign.com/*
+https://skolvr.com/*
+https://*.skolvr.com/*
+https://pimax.com/*
+https://*.pimax.com/*
+https://amazon.es/*
+https://*.amazon.es/*
+https://aliexpress.com/*
+https://*.aliexpress.com/*

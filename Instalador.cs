@@ -1,0 +1,213 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Reflection;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("Shaak4 VR Deals")]
+[assembly: AssemblyCompany("Shaak4 VR")]
+[assembly: AssemblyVersion("1.2.0.0")]
+
+static class Setup
+{
+    const string Name = "Shaak4 VR Deals";
+    const string FirefoxPage = "https://addons.mozilla.org/es-ES/firefox/addon/shaak4-vr-deals/";
+    const string ChromePage = "chrome://extensions";
+    const string RegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Shaak4VRDeals";
+    static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Shaak4VRDealsSetup");
+    static readonly string Payload = Path.Combine(Root, "extension");
+    static readonly string Installed = Path.Combine(Root, "Instalar-Shaak4VR.exe");
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        if (Array.IndexOf(args, "--verificar") >= 0)
+        {
+            using (var zip = OpenZip())
+            {
+                foreach (var entry in zip.Entries)
+                    using (var source = entry.Open()) source.CopyTo(Stream.Null);
+                return zip.GetEntry("manifest.json") != null && zip.Entries.Count == 8 ? 0 : 1;
+            }
+        }
+
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        bool uninstall = Array.IndexOf(args, "--desinstalar") >= 0;
+        using (var form = CreateWindow(uninstall))
+            Application.Run(form);
+        return 0;
+    }
+
+    static Form CreateWindow(bool uninstall)
+    {
+        var form = new Form {
+            Text = Name + (uninstall ? " · Desinstalar" : " · Instalación para Windows"),
+            StartPosition = FormStartPosition.CenterScreen, ClientSize = new Size(810, 530),
+            MinimumSize = new Size(770, 480), Font = new Font("Segoe UI", 10),
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath)
+        };
+        var tabs = new TabControl { Dock = DockStyle.Fill };
+        AddTab(tabs, uninstall ? "Retirada" : "Antes de instalar", uninstall ?
+            "1. Quita Shaak4 VR Deals en cada perfil donde lo añadiste. Los botones inferiores abren el gestor de extensiones de cada navegador.\r\n\r\n" +
+            "2. Pulsa «Finalizar retirada» para borrar los archivos que copió este asistente y quitar su entrada de Agregar o quitar programas." :
+            "Apoya al canal Shaak4. Si usas un código o enlace de afiliado, Shaak4 puede recibir una comisión o ventaja de creador.\r\n\r\n" +
+            "Firefox · Abre la ficha de Mozilla Add-ons en Firefox. Revisa sus permisos y confirma allí con «Añadir a Firefox». Requiere conexión a Internet.\r\n\r\n" +
+            "Chrome · Copia la edición 1.1.1 del ZIP. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon y AliExpress muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
+            "Para cargarla en Chrome, activa «Modo de desarrollador» en Extensiones, pulsa «Cargar descomprimida» y pega la ruta con Ctrl+V.\r\n\r\n" +
+            "El asistente se registra para tu usuario en Agregar o quitar programas. Desde allí podrás abrir el asistente de retirada y quitar la extensión desde el navegador.");
+        AddTab(tabs, "Cupones y afiliados de Chrome", ReadResource("actividad.txt"));
+        AddTab(tabs, "Permisos de Chrome", ReadResource("permisos.txt"));
+        form.Controls.Add(tabs);
+
+        var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(12), WrapContents = false };
+        if (uninstall)
+        {
+            AddButton(actions, "Extensiones de Firefox", () => Launch("firefox.exe", "about:addons"));
+            AddButton(actions, "Extensiones de Chrome", () => Launch("chrome.exe", ChromePage));
+            AddButton(actions, "Finalizar retirada", () => {
+                if (MessageBox.Show(form, "¿Ya has quitado la extensión de los perfiles donde la añadiste?", Name,
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+                Remove();
+                form.Close();
+            });
+            AddButton(actions, "Cancelar", form.Close);
+        }
+        else
+        {
+            var choice = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 125, AccessibleName = "Navegador" };
+            choice.Items.AddRange(new[] { "Firefox", "Chrome" });
+            choice.SelectedIndex = 0;
+            actions.Controls.Add(choice);
+            AddButton(actions, "Continuar", () => {
+                if (choice.SelectedIndex == 0)
+                {
+                    Launch("firefox.exe", FirefoxPage);
+                    Register();
+                }
+                else
+                {
+                    PrepareChrome();
+                    Register();
+                    Launch("chrome.exe", ChromePage);
+                }
+            });
+            AddButton(actions, "Copiar ruta de Chrome", () => {
+                if (!File.Exists(Path.Combine(Payload, "manifest.json")))
+                    throw new InvalidOperationException("Primero elige Chrome y pulsa «Continuar».");
+                Clipboard.SetText(Payload);
+            });
+        }
+        form.Controls.Add(actions);
+        return form;
+    }
+
+    static void AddTab(TabControl tabs, string title, string body)
+    {
+        var page = new TabPage(title) { Padding = new Padding(14) };
+        page.Controls.Add(new RichTextBox {
+            Dock = DockStyle.Fill, ReadOnly = true, BackColor = Color.White, Text = body,
+            BorderStyle = BorderStyle.None, DetectUrls = false
+        });
+        tabs.TabPages.Add(page);
+    }
+
+    static void AddButton(FlowLayoutPanel row, string label, Action action)
+    {
+        var button = new Button { Text = label, AutoSize = true, Height = 32 };
+        button.Click += (sender, args) => {
+            try { action(); }
+            catch (Exception error) { MessageBox.Show(row.FindForm(), error.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        };
+        row.Controls.Add(button);
+    }
+
+    static void Launch(string browser, string url)
+    {
+        try { Process.Start(new ProcessStartInfo(browser, url) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            throw new InvalidOperationException("Abre esta dirección en " + browser.Replace(".exe", "") + ":\r\n" + url);
+        }
+    }
+
+    static void Register()
+    {
+        Directory.CreateDirectory(Root);
+        var executable = Application.ExecutablePath;
+        if (!string.Equals(executable, Installed, StringComparison.OrdinalIgnoreCase))
+            File.Copy(executable, Installed, true);
+        using (var key = Registry.CurrentUser.CreateSubKey(RegistryPath))
+        {
+            key.SetValue("DisplayName", Name);
+            key.SetValue("Publisher", "Shaak4 VR");
+            key.SetValue("DisplayVersion", "1.2.0");
+            key.SetValue("DisplayIcon", Installed);
+            key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
+            key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+            key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+        }
+    }
+
+    static void PrepareChrome()
+    {
+        if (Directory.Exists(Payload))
+        {
+            if (File.Exists(Path.Combine(Payload, "manifest.json")))
+                return;
+            throw new IOException("Ya existe una carpeta incompleta en " + Payload);
+        }
+
+        Directory.CreateDirectory(Root);
+        var staging = Path.Combine(Root, "preparando-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using (var zip = OpenZip()) zip.ExtractToDirectory(staging);
+            Directory.Move(staging, Payload);
+        }
+        finally
+        {
+            if (Directory.Exists(staging)) Directory.Delete(staging, true);
+        }
+    }
+
+    static void Remove()
+    {
+        // Delete only the individual files belonging to this package.
+        foreach (var directory in new[] { Root, Payload, Path.Combine(Payload, "icons") })
+            if (Directory.Exists(directory) && (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("La carpeta instalada redirige a otro lugar: " + directory);
+        using (var zip = OpenZip())
+            foreach (var entry in zip.Entries)
+                if (File.Exists(Path.Combine(Payload, entry.FullName))) File.Delete(Path.Combine(Payload, entry.FullName));
+        foreach (var directory in new[] { Path.Combine(Payload, "icons"), Payload })
+            if (Directory.Exists(directory) && Directory.GetFileSystemEntries(directory).Length == 0)
+                Directory.Delete(directory);
+
+        var processId = Process.GetCurrentProcess().Id;
+        var command = "Wait-Process -Id " + processId + " -ErrorAction SilentlyContinue; " +
+            "Remove-Item -LiteralPath '" + Installed.Replace("'", "''") + "' -Force -ErrorAction SilentlyContinue; " +
+            "$folder = '" + Root.Replace("'", "''") + "'; " +
+            "if ((Test-Path -LiteralPath $folder) -and -not (Get-ChildItem -LiteralPath $folder -Force)) { Remove-Item -LiteralPath $folder }";
+        var encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(command));
+        Process.Start(new ProcessStartInfo(
+            Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+            "-NoProfile -NonInteractive -EncodedCommand " + encoded) { UseShellExecute = false, CreateNoWindow = true });
+        Registry.CurrentUser.DeleteSubKeyTree(RegistryPath, false);
+    }
+
+    static ZipArchive OpenZip()
+    {
+        return new ZipArchive(typeof(Setup).Assembly.GetManifestResourceStream("extension.zip"), ZipArchiveMode.Read);
+    }
+
+    static string ReadResource(string resource)
+    {
+        using (var stream = typeof(Setup).Assembly.GetManifestResourceStream(resource))
+        using (var reader = new StreamReader(stream)) return reader.ReadToEnd();
+    }
+}
