@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Shaak4 VR Deals")]
 [assembly: AssemblyCompany("Shaak4 VR")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
 
 static class Setup
 {
@@ -46,10 +46,16 @@ static class Setup
     {
         var form = new Form {
             Text = Name + (uninstall ? " · Desinstalar" : " · Instalación para Windows"),
-            StartPosition = FormStartPosition.CenterScreen, ClientSize = new Size(810, 530),
-            MinimumSize = new Size(770, 480), Font = new Font("Segoe UI", 10),
+            StartPosition = FormStartPosition.CenterScreen, ClientSize = new Size(830, 705),
+            AutoScaleMode = AutoScaleMode.Dpi, BackColor = Color.FromArgb(239, 244, 249),
+            MinimumSize = new Size(770, 670), Font = new Font("Segoe UI", 10),
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath)
         };
+        if (uninstall)
+        {
+            form.ClientSize = new Size(810, 460);
+            form.MinimumSize = new Size(740, 410);
+        }
         var tabs = new TabControl { Dock = DockStyle.Fill };
         AddTab(tabs, uninstall ? "Retirada" : "Antes de instalar", uninstall ?
             "1. Quita Shaak4 VR Deals en cada perfil donde lo añadiste. Los botones inferiores abren el gestor de extensiones de cada navegador.\r\n\r\n" +
@@ -79,23 +85,62 @@ static class Setup
         }
         else
         {
-            var choice = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 125, AccessibleName = "Navegador" };
-            choice.Items.AddRange(new[] { "Firefox", "Chrome" });
-            choice.SelectedIndex = 0;
-            actions.Controls.Add(choice);
-            AddButton(actions, "Continuar", () => {
-                if (choice.SelectedIndex == 0)
-                {
-                    Launch("firefox.exe", FirefoxPage);
-                    Register();
-                }
-                else
-                {
+            var selector = new TableLayoutPanel {
+                Dock = DockStyle.Top, Height = 238, ColumnCount = 2, RowCount = 4,
+                Padding = new Padding(18, 8, 18, 10)
+            };
+            selector.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            selector.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            selector.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
+            selector.RowStyles.Add(new RowStyle(SizeType.Absolute, 29));
+            selector.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            selector.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+            var title = new Label {
+                Text = "Elige dónde instalar Shaak4 VR Deals", Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = Color.FromArgb(21, 37, 57)
+            };
+            var hint = new Label {
+                Text = "Marca un navegador o los dos.", Dock = DockStyle.Fill,
+                ForeColor = Color.FromArgb(53, 70, 91)
+            };
+            var selection = new Label {
+                Text = "Ningún navegador seleccionado", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft
+            };
+            selector.Controls.Add(title, 0, 0);
+            selector.Controls.Add(hint, 0, 1);
+            selector.SetColumnSpan(title, 2);
+            selector.SetColumnSpan(hint, 2);
+            var chrome = BrowserCard("Google Chrome", "Carga manual en Extensiones", "Chrome.png");
+            var firefox = BrowserCard("Mozilla Firefox", "Desde Mozilla Add-ons", "Firefox.png");
+            selector.Controls.Add(chrome, 0, 2);
+            selector.Controls.Add(firefox, 1, 2);
+            selector.Controls.Add(selection, 0, 3);
+            selector.SetColumnSpan(selection, 2);
+            form.Controls.Add(selector);
+            var next = AddButton(actions, "Continuar", () => {
+                if (chrome.Checked)
                     PrepareChrome();
-                    Register();
-                    Launch("chrome.exe", ChromePage);
-                }
+                Register();
+
+                var instructions = new System.Collections.Generic.List<string>();
+                if (chrome.Checked)
+                    OpenSelected("chrome.exe", ChromePage,
+                        "Chrome: activa «Modo de desarrollador», pulsa «Cargar descomprimida» y usa «Copiar ruta de Chrome».", instructions);
+                if (firefox.Checked)
+                    OpenSelected("firefox.exe", FirefoxPage,
+                        "Firefox: pulsa «Añadir a Firefox» en la ficha de Mozilla.", instructions);
+                MessageBox.Show(form, string.Join("\\r\\n\\r\\n", instructions), Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
             });
+            next.Enabled = false;
+            next.BackColor = Color.FromArgb(255, 215, 83);
+            EventHandler selectionChanged = (sender, args) => {
+                next.Enabled = chrome.Checked || firefox.Checked;
+                selection.Text = chrome.Checked && firefox.Checked ? "Seleccionados: Chrome y Firefox" :
+                    chrome.Checked ? "Seleccionado: Chrome" :
+                    firefox.Checked ? "Seleccionado: Firefox" : "Ningún navegador seleccionado";
+            };
+            chrome.CheckedChanged += selectionChanged;
+            firefox.CheckedChanged += selectionChanged;
             AddButton(actions, "Copiar ruta de Chrome", () => {
                 if (!File.Exists(Path.Combine(Payload, "manifest.json")))
                     throw new InvalidOperationException("Primero elige Chrome y pulsa «Continuar».");
@@ -104,6 +149,44 @@ static class Setup
         }
         form.Controls.Add(actions);
         return form;
+    }
+
+    static CheckBox BrowserCard(string name, string detail, string resource)
+    {
+        var card = new CheckBox {
+            Appearance = Appearance.Button, Dock = DockStyle.Fill, Margin = new Padding(3, 5, 12, 4),
+            Text = name + "\\r\\n" + detail, AccessibleName = name, AccessibleDescription = detail,
+            Font = new Font("Segoe UI", 13, FontStyle.Bold), ImageAlign = ContentAlignment.MiddleLeft,
+            TextAlign = ContentAlignment.MiddleLeft, TextImageRelation = TextImageRelation.ImageBeforeText,
+            Padding = new Padding(18, 0, 10, 0), FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White, ForeColor = Color.FromArgb(21, 37, 57), Cursor = Cursors.Hand
+        };
+        using (var stream = typeof(Setup).Assembly.GetManifestResourceStream(resource))
+        using (var image = Image.FromStream(stream))
+            card.Image = new Bitmap(image, 68, 68);
+        card.Disposed += (sender, args) => card.Image.Dispose();
+        card.FlatAppearance.BorderSize = 2;
+        card.FlatAppearance.BorderColor = Color.FromArgb(170, 185, 203);
+        card.FlatAppearance.CheckedBackColor = Color.FromArgb(219, 234, 255);
+        card.FlatAppearance.MouseOverBackColor = Color.FromArgb(232, 241, 252);
+        card.CheckedChanged += (sender, args) => {
+            card.Text = (card.Checked ? "✓ " : "") + name + "\\r\\n" + detail;
+            card.FlatAppearance.BorderColor = card.Checked ? Color.FromArgb(32, 90, 177) : Color.FromArgb(170, 185, 203);
+        };
+        return card;
+    }
+
+    static void OpenSelected(string browser, string url, string steps, System.Collections.Generic.List<string> instructions)
+    {
+        try
+        {
+            Launch(browser, url);
+            instructions.Add(steps);
+        }
+        catch (InvalidOperationException error)
+        {
+            instructions.Add(error.Message + "\\r\\n" + steps);
+        }
     }
 
     static void AddTab(TabControl tabs, string title, string body)
@@ -116,7 +199,7 @@ static class Setup
         tabs.TabPages.Add(page);
     }
 
-    static void AddButton(FlowLayoutPanel row, string label, Action action)
+    static Button AddButton(FlowLayoutPanel row, string label, Action action)
     {
         var button = new Button { Text = label, AutoSize = true, Height = 32 };
         button.Click += (sender, args) => {
@@ -124,6 +207,7 @@ static class Setup
             catch (Exception error) { MessageBox.Show(row.FindForm(), error.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
         row.Controls.Add(button);
+        return button;
     }
 
     static void Launch(string browser, string url)
@@ -145,7 +229,7 @@ static class Setup
         {
             key.SetValue("DisplayName", Name);
             key.SetValue("Publisher", "Shaak4 VR");
-            key.SetValue("DisplayVersion", "1.2.0");
+            key.SetValue("DisplayVersion", "1.2.1");
             key.SetValue("DisplayIcon", Installed);
             key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
