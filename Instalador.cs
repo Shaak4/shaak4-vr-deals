@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Shaak4 VR Deals")]
 [assembly: AssemblyCompany("Shaak4 VR")]
-[assembly: AssemblyVersion("1.2.3.0")]
+[assembly: AssemblyVersion("1.2.4.0")]
 
 static class Setup
 {
@@ -62,7 +62,7 @@ static class Setup
             "2. Pulsa «Finalizar retirada» para borrar los archivos que copió este asistente y quitar su entrada de Agregar o quitar programas." :
             "Apoya al canal Shaak4. Si usas un código o enlace de afiliado, Shaak4 puede recibir una comisión o ventaja de creador.\r\n\r\n" +
             "Firefox · Abre la ficha de Mozilla Add-ons en Firefox. Revisa sus permisos y confirma allí con «Añadir a Firefox». Requiere conexión a Internet.\r\n\r\n" +
-            "Chrome · Copia la edición 1.1.1 del ZIP. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon y AliExpress muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
+            "Chrome · Copia la edición 1.1.2 de Chrome. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon, AliExpress y Pimax muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
             "Para cargarla en Chrome, activa «Modo de desarrollador» en Extensiones, pulsa «Cargar descomprimida» y pega la ruta con Ctrl+V. Al continuar con Chrome, el asistente copia esa ruta al portapapeles y abre la pestaña Extensiones.\r\n\r\n" +
             "El asistente se registra para tu usuario en Agregar o quitar programas. Desde allí podrás abrir el asistente de retirada y quitar la extensión desde el navegador.");
         AddTab(tabs, "Cupones y afiliados de Chrome", ReadResource("actividad.txt"));
@@ -192,7 +192,7 @@ static class Setup
                 "2. En la esquina superior derecha de Extensiones, activa «Modo de desarrollador».\r\n\r\n" +
                 "3. Arriba a la izquierda, pulsa «Cargar descomprimida».\r\n\r\n" +
                 "4. En la ventana de selección de carpeta, pega la ruta con Ctrl+V y pulsa «Seleccionar carpeta».\r\n\r\n" +
-                "5. Comprueba que aparece «Shaak4 VR Deals (Auto)» en la lista de extensiones."
+                "5. Comprueba que aparece «Shaak4 VR Deals (Auto)» en la lista. Si ya estaba instalada, pulsa «Recargar» en su tarjeta y actualiza la página de Pimax."
         }, 0, 0);
         layout.Controls.Add(new TextBox {
             Text = Payload, Dock = DockStyle.Fill, ReadOnly = true, AccessibleName = "Ruta de la extensión"
@@ -329,7 +329,7 @@ static class Setup
         {
             key.SetValue("DisplayName", Name);
             key.SetValue("Publisher", "Shaak4 VR");
-            key.SetValue("DisplayVersion", "1.2.3");
+            key.SetValue("DisplayVersion", "1.2.4");
             key.SetValue("DisplayIcon", Installed);
             key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
@@ -339,24 +339,50 @@ static class Setup
 
     static void PrepareChrome()
     {
-        if (Directory.Exists(Payload))
-        {
-            if (File.Exists(Path.Combine(Payload, "manifest.json")))
-                return;
-            throw new IOException("Ya existe una carpeta incompleta en " + Payload);
-        }
+        PrepareChromeFiles(Root, Payload);
+    }
 
-        Directory.CreateDirectory(Root);
-        var staging = Path.Combine(Root, "preparando-" + Guid.NewGuid().ToString("N"));
+    static void PrepareChromeFiles(string root, string payload)
+    {
+        foreach (var directory in new[] { root, payload, Path.Combine(payload, "icons") })
+            if (Directory.Exists(directory) && (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("La carpeta instalada redirige a otro lugar: " + directory);
+
+        Directory.CreateDirectory(root);
+        var staging = Path.Combine(root, "preparando-" + Guid.NewGuid().ToString("N"));
         try
         {
-            using (var zip = OpenZip()) zip.ExtractToDirectory(staging);
-            Directory.Move(staging, Payload);
+            using (var zip = OpenZip())
+            {
+                zip.ExtractToDirectory(staging);
+                if (!Directory.Exists(payload))
+                {
+                    Directory.Move(staging, payload);
+                    return;
+                }
+
+                // Preserve the folder registered in Chrome. Replace the manifest after the other files.
+                Directory.CreateDirectory(Path.Combine(payload, "icons"));
+                foreach (var entry in zip.Entries)
+                    if (entry.FullName != "manifest.json")
+                        ReplacePayloadFile(staging, payload, entry.FullName);
+                ReplacePayloadFile(staging, payload, "manifest.json");
+            }
         }
         finally
         {
             if (Directory.Exists(staging)) Directory.Delete(staging, true);
         }
+    }
+
+    static void ReplacePayloadFile(string staging, string payload, string name)
+    {
+        string source = Path.Combine(staging, name);
+        string destination = Path.Combine(payload, name);
+        if (File.Exists(destination))
+            File.Replace(source, destination, null);
+        else
+            File.Move(source, destination);
     }
 
     static void Remove()

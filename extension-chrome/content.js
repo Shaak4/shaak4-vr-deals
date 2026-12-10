@@ -1,22 +1,29 @@
 (() => {
   const STORES=[{"name":"Meta Quest","hosts":["meta.com","oculus.com"],"code":"GRATIS"},{"name":"KAT WALK VR","hosts":["kat-vr.com"],"code":"SHAAK"},{"name":"MAECKER","hosts":["maeckervr.com"],"code":"SHAAKVR"},{"name":"INFINITYONE3D","hosts":["infinityone3d.com"],"code":"SHAAK"},{"name":"AMVR","hosts":["amvrshop.com"],"code":"SHAAK4"},{"name":"VRCOVER","hosts":["vrcover.com"],"code":"SHAAK4VRQ3"},{"name":"ANNAPRO","hosts":["annapro.com"],"code":"SHAAK4VR"},{"name":"VRROCK","hosts":["vr-rock.com"],"code":"SHAAK4"},{"name":"VROPTICIAN","hosts":["vroptician.com"],"code":"SHAAK4"},{"name":"KIWI DESIGN","hosts":["kiwidesign.com"],"code":"SHAAK4"},{"name":"SKOLVR","hosts":["skolvr.com"],"code":"SHAAK4"},{"name":"PIMAX","hosts":["pimax.com"],"code":"SHAAK4"}];
-  const LINKS=[{"name":"Amazon","hosts":["amazon.es"],"url":"https://amzn.to/48RcLUE","tag":"shaak4-21","kind":"amazon"},{"name":"AliExpress","hosts":["aliexpress.com"],"url":"https://s.click.aliexpress.com/e/_EG4qGiV","kind":"aliexpress"}];
+  const LINKS=[{"name":"Amazon","hosts":["amazon.es"],"url":"https://amzn.to/48RcLUE","tag":"shaak4-21","kind":"amazon"},{"name":"AliExpress","hosts":["aliexpress.com"],"url":"https://s.click.aliexpress.com/e/_EG4qGiV","kind":"aliexpress"},{"name":"Pimax","hosts":["pimax.com"],"url":"https://pimax.com/?ref=pixmiwfe&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro","kind":"pimax"}];
   const host=location.hostname.toLowerCase();
   function matches(list){return list.find(function(s){return s.hosts.some(function(h){return host===h||host.slice(-(h.length+1))==='.'+h;});});}
   const store=matches(STORES), link=matches(LINKS);
-  if(!store&&link){initLink(link);return;}
+  if (link && (link.kind !== 'pimax' ||
+      (window.top === window && new URLSearchParams(location.search).get('ref') !== 'pixmiwfe'))) {
+    initLink(link);
+  }
   if(!store)return;
   function initLink(info){
     if(document.getElementById('shaak4-link-host'))return;
     var href=info.url;
     if(info.kind==='amazon'&&/^\/(dp|gp\/product)\//.test(location.pathname)){try{var u=new URL(location.href);u.searchParams.set('tag',info.tag);href=u.toString();}catch(e){}}
-    var title=info.kind==='amazon'?'Apoya a Shaak4 en Amazon':'Apoya a Shaak4 en AliExpress';
-    var sub=info.kind==='amazon'?'Abre este producto con nuestro enlace de afiliado. El precio es el mismo para ti.':'Abre nuestra selección de ofertas con el enlace de afiliado. El precio es el mismo para ti.';
-    var cta=info.kind==='amazon'?'Abrir con enlace Shaak4':'Abrir ofertas Shaak4';
-    var tiny=info.kind==='amazon'?'Enlace de afiliado · tag=shaak4-21':'Enlace de afiliado · AliExpress Influencer';
+    var title='Apoya a Shaak4 en '+info.name;
+    var sub=info.kind==='amazon'?'Abre este producto con nuestro enlace de afiliado. El precio es el mismo para ti.':
+      info.kind==='pimax'?'Si compras a través del enlace de afiliado, Shaak4 puede recibir una comisión.':
+      'Abre nuestra selección de ofertas con el enlace de afiliado. El precio es el mismo para ti.';
+    var cta=info.kind==='amazon'?'Abrir con enlace Shaak4':
+      info.kind==='pimax'?'Abrir Pimax con enlace de afiliado':'Abrir ofertas Shaak4';
+    var tiny=info.kind==='amazon'?'Enlace de afiliado · tag=shaak4-21':
+      info.kind==='pimax'?'Enlace de afiliado · ref=pixmiwfe':'Enlace de afiliado · AliExpress Influencer';
     var h=document.createElement('div');h.id='shaak4-link-host';h.style.cssText='position:fixed;right:22px;bottom:22px;z-index:2147483647;width:min(340px,calc(100vw - 32px));';var s=h.attachShadow({mode:'open'});
-    s.innerHTML='<style>*{box-sizing:border-box}.card{position:relative;background:linear-gradient(160deg,#102c3c,#07161f);border:1px solid rgba(255,222,89,.4);border-radius:16px;padding:16px;color:#fff;font:13px/1.45 system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.5)}.brand{font-size:20px;font-weight:900;letter-spacing:-.03em}.dot{color:#ffde59}.close{position:absolute;top:8px;right:10px;border:0;background:transparent;color:rgba(255,255,255,.45);font:700 16px system-ui;cursor:pointer}.title{font-weight:800;margin:8px 0 4px;font-size:14px}.sub{color:rgba(255,255,255,.6);font-size:12px;margin:0 0 12px}.cta{display:block;text-align:center;background:#ffde59;color:#0f2837;text-decoration:none;font-weight:900;border-radius:999px;padding:10px 12px;font-size:12px}.cta:hover{background:#ffe67a}.tiny{color:rgba(255,255,255,.38);font-size:10px;margin:9px 0 0}.tag{color:#ffde59}</style><div class="card"><button class="close" aria-label="Cerrar">×</button><div class="brand">Shaak4<span class="dot">.</span></div><div class="title">'+title+'</div><p class="sub">'+sub+'</p><a class="cta" href="'+href+'" target="_blank" rel="noopener noreferrer sponsored">'+cta+'</a><p class="tiny">'+tiny+'</p></div>';
-    document.documentElement.appendChild(h);s.querySelector('.close').onclick=function(){h.remove();};
+    s.innerHTML='<style>*{box-sizing:border-box}.card{position:relative;background:linear-gradient(160deg,#102c3c,#07161f);border:1px solid rgba(255,222,89,.4);border-radius:16px;padding:16px;color:#fff;font:13px/1.45 system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.5)}.brand{font-size:20px;font-weight:900;letter-spacing:-.03em}.dot{color:#ffde59}.close{position:absolute;top:8px;right:10px;border:0;background:transparent;color:rgba(255,255,255,.45);font:700 16px system-ui;cursor:pointer}.title{font-weight:800;margin:8px 0 4px;font-size:14px}.sub{color:rgba(255,255,255,.6);font-size:12px;margin:0 0 12px}.cta{display:block;text-align:center;background:#ffde59;color:#0f2837;text-decoration:none;font-weight:900;border-radius:999px;padding:10px 12px;font-size:12px}.cta:hover{background:#ffe67a}.tiny{color:rgba(255,255,255,.38);font-size:10px;margin:9px 0 0}.tag{color:#ffde59}</style><div class="card"><button class="close" aria-label="Cerrar">×</button><div class="brand">Shaak4<span class="dot">.</span></div><div class="title">'+title+'</div><p class="sub">'+sub+'</p><a class="cta" target="_blank" rel="noopener noreferrer sponsored">'+cta+'</a><p class="tiny">'+tiny+'</p></div>';
+    s.querySelector('.cta').href=href;document.documentElement.appendChild(h);s.querySelector('.close').onclick=function(){h.remove();};
   }
   let enabled=true,attempted=false,opened=false,timer=null;const handled=new WeakSet();
   const W=/(discount|promo|coupon|creator|referral|voucher|reductions|c[oó]digo|descuento)/i,A=/(gift\s*card\s*number|card\s*number|cvv|cvc|security\s*code|postal|zip|email|phone|password|search)/i,L=/(discount code or gift card|c[oó]digo de descuento o tarjeta regalo)/i,P=/^(apply|aplicar|apply code|aplicar c[oó]digo)$/i,D=/(add discount|a[nñ]adir descuento|add promo|a[nñ]adir c[oó]digo|discount code)/i,N=/(place order|pay now|buy now|pagar|finalizar compra|complete order)/i;
