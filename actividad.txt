@@ -1,32 +1,12 @@
 CUPONES AUTOMÁTICOS
-La autoaplicación viene activada por defecto. En las tiendas indicadas, la extensión observa cambios en la página, busca campos de cupón, puede abrir la sección de descuento, rellena un campo vacío y, si detecta un botón «Aplicar», intenta pulsarlo. El aviso aparece después de rellenar el campo. En Meta, si no reconoce un campo de cupón, también prueba con campos de texto visibles en una zona de la página. Por eso puede confundir campos o controles. El código está diseñado para aplicar descuentos y evita botones de compra o pago identificados por su texto.
-Puedes apagar la autoaplicación o copiar códigos desde el menú de la extensión. Pegar un cupón manualmente en una tienda puede comunicarlo a esa tienda, al igual que pulsar «Aplicar» automáticamente.
+La autoaplicación está activada por defecto. La extensión busca campos de descuento en las tiendas compatibles, puede abrir la sección del cupón o el resumen del pedido, rellena un campo vacío e intenta pulsar el botón de aplicación. También busca cupones en el modal de compra de Meta y vuelve a comprobar la página al cambiar de producto. Muestra un aviso después de rellenar el código. Puedes apagar esta función desde el menú de la extensión.
 
 ENLACES DE AFILIADO
-Las tarjetas de Amazon, AliExpress y Pimax aparecen independientemente del interruptor de cupones. Cada tarjeta se puede cerrar. El enlace se abre únicamente cuando lo pulsas. Shaak4 puede recibir una comisión o ventaja de creador si utilizas un enlace o código. Los sitios de destino aplican sus propias políticas, incluidas las de seguimiento y cookies.
+Las tarjetas se muestran en páginas de producto compatibles de Amazon y AliExpress. Se abren al pulsar su botón. Tras usar o cerrar una tarjeta, la extensión guarda esa elección en la sesión de la pestaña. Shaak4 puede recibir una comisión o ventaja de creador.
 
-Amazon — https://amzn.to/48RcLUE
-En páginas de producto compatibles de Amazon.es se conserva la URL y se añade o sustituye el parámetro tag por shaak4-21.
+Amazon — abre el producto con el parámetro tag=shaak4-21.
 AliExpress — https://s.click.aliexpress.com/e/_EG4qGiV
-
-Pimax — https://pimax.com/?ref=pixmiwfe&utm_campaign=affiliate_promotions&utm_medium=affiliate&utm_source=goaffpro
-Se abre la portada de Pimax en una pestaña nueva cuando pulsas el aviso. Para que la compra pueda atribuirse a Shaak4, abre este enlace antes de comprar. Pimax recibe la referencia ref=pixmiwfe. La extensión recuerda durante la sesión de Chrome si pulsaste el botón o visitaste una página de Pimax con esa referencia, y oculta el aviso.
+Pimax — el paquete contiene el cupón SHAAK4.
 
 DATOS Y CONEXIONES
-La extensión inspecciona el dominio, la URL en Amazon y los elementos de la página necesarios para detectar campos y botones. Comprueba si el campo elegido ya contiene texto para evitar sobrescribirlo. El código incluido no incorpora telemetría propia ni envía historial, datos de cuenta o datos de pago a Shaak4. El instalador funciona sin conexión y Chrome puede conectarse a sus servicios habituales.
-
-CÓDIGOS INCLUIDOS
-Meta Quest  ·  GRATIS  ·  meta.com, oculus.com
-KAT WALK VR  ·  SHAAK  ·  kat-vr.com
-MAECKER  ·  SHAAKVR  ·  maeckervr.com
-INFINITYONE3D  ·  SHAAK  ·  infinityone3d.com
-AMVR  ·  SHAAK4  ·  amvrshop.com
-VRCOVER  ·  SHAAK4VRQ3  ·  vrcover.com
-ANNAPRO  ·  SHAAK4VR  ·  annapro.com
-VRROCK  ·  SHAAK4  ·  vr-rock.com
-VROPTICIAN  ·  SHAAK4  ·  vroptician.com
-KIWI DESIGN  ·  SHAAK4  ·  kiwidesign.com
-SKOLVR  ·  SHAAK4  ·  skolvr.com
-PIMAX  ·  SHAAK4  ·  pimax.com
-
-El ZIP original indica que MAECKER y ANNAPRO rechazaron sus códigos durante sus pruebas. Cada tienda decide la disponibilidad, las condiciones y el importe del descuento.
+La extensión guarda el ajuste de cupones en el navegador e inspecciona el sitio y los campos necesarios para detectar el cupón. Las tiendas pueden usar sus propios sistemas de atribución.

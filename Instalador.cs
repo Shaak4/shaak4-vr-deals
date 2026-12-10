@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Shaak4 VR Deals")]
 [assembly: AssemblyCompany("Shaak4 VR")]
-[assembly: AssemblyVersion("1.2.6.0")]
+[assembly: AssemblyVersion("1.2.7.0")]
 
 static class Setup
 {
@@ -30,7 +30,7 @@ static class Setup
             {
                 foreach (var entry in zip.Entries)
                     using (var source = entry.Open()) source.CopyTo(Stream.Null);
-                return zip.GetEntry("manifest.json") != null && zip.Entries.Count == 9 && zip.GetEntry("background.js") != null ? 0 : 1;
+                return zip.GetEntry("manifest.json") != null && zip.Entries.Count == 8 ? 0 : 1;
             }
         }
 
@@ -62,7 +62,7 @@ static class Setup
             "2. Pulsa «Finalizar retirada» para borrar los archivos que copió este asistente y quitar su entrada de Agregar o quitar programas." :
             "Apoya al canal Shaak4. Si usas un código o enlace de afiliado, Shaak4 puede recibir una comisión o ventaja de creador.\r\n\r\n" +
             "Firefox · Abre la ficha de Mozilla Add-ons en Firefox. Revisa sus permisos y confirma allí con «Añadir a Firefox». Requiere conexión a Internet.\r\n\r\n" +
-            "Chrome · Copia la edición 1.1.4 de Chrome. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon, AliExpress y Pimax muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
+            "Chrome · Copia la edición 1.2.4 de Chrome. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon y AliExpress muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
             "Para cargarla en Chrome, activa «Modo de desarrollador» en Extensiones, pulsa «Cargar descomprimida» y pega la ruta con Ctrl+V. Al continuar con Chrome, el asistente copia esa ruta al portapapeles y abre la pestaña Extensiones.\r\n\r\n" +
             "El asistente se registra para tu usuario en Agregar o quitar programas. Desde allí podrás abrir el asistente de retirada y quitar la extensión desde el navegador.");
         AddTab(tabs, "Cupones y afiliados de Chrome", ReadResource("actividad.txt"));
@@ -192,7 +192,7 @@ static class Setup
                 "2. En la esquina superior derecha de Extensiones, activa «Modo de desarrollador».\r\n\r\n" +
                 "3. Arriba a la izquierda, pulsa «Cargar descomprimida».\r\n\r\n" +
                 "4. En la ventana de selección de carpeta, pega la ruta con Ctrl+V y pulsa «Seleccionar carpeta».\r\n\r\n" +
-                "5. Comprueba que aparece «Shaak4 VR Deals (Auto)» en la lista. Si ya estaba instalada, pulsa «Recargar» en su tarjeta y actualiza la página de Pimax."
+                "5. Comprueba que aparece «Shaak4 VR Deals (Auto)» en la lista. Si ya estaba instalada, pulsa «Recargar» en su tarjeta y actualiza la página de la tienda."
         }, 0, 0);
         layout.Controls.Add(new TextBox {
             Text = Payload, Dock = DockStyle.Fill, ReadOnly = true, AccessibleName = "Ruta de la extensión"
@@ -329,7 +329,7 @@ static class Setup
         {
             key.SetValue("DisplayName", Name);
             key.SetValue("Publisher", "Shaak4 VR");
-            key.SetValue("DisplayVersion", "1.2.6");
+            key.SetValue("DisplayVersion", "1.2.7");
             key.SetValue("DisplayIcon", Installed);
             key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
@@ -367,6 +367,8 @@ static class Setup
                     if (entry.FullName != "manifest.json")
                         ReplacePayloadFile(staging, payload, entry.FullName);
                 ReplacePayloadFile(staging, payload, "manifest.json");
+                // Retire the worker shipped by previous versions of this installer.
+                File.Delete(Path.Combine(payload, "background.js"));
             }
         }
         finally
@@ -394,6 +396,7 @@ static class Setup
         using (var zip = OpenZip())
             foreach (var entry in zip.Entries)
                 if (File.Exists(Path.Combine(Payload, entry.FullName))) File.Delete(Path.Combine(Payload, entry.FullName));
+        if (Directory.Exists(Payload)) File.Delete(Path.Combine(Payload, "background.js"));
         foreach (var directory in new[] { Path.Combine(Payload, "icons"), Payload })
             if (Directory.Exists(directory) && Directory.GetFileSystemEntries(directory).Length == 0)
                 Directory.Delete(directory);
