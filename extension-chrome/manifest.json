@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Shaak4 VR Deals (Auto)",
-  "version": "1.2.4",
-  "description": "Versión privada autoaplicada. Códigos de Shaak4 en 12 tiendas, tarjetas de Amazon/AliExpress y soporte del modal de Meta. No finaliza compras.",
+  "version": "1.2.6",
+  "description": "Versión privada autoaplicada. Códigos de Shaak4 en 12 tiendas, tarjetas de Amazon, AliExpress y Pimax y soporte del modal de Meta. No finaliza compras.",
+  "background": { "service_worker": "background.js" },
   "permissions": [
     "storage",
     "activeTab",

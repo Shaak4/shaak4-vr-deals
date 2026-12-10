@@ -1,6 +1,6 @@
 PERMISOS DE CHROME
 
-• storage — guarda el interruptor de autoaplicación mediante el almacenamiento sincronizable del navegador.
+• storage — guarda el interruptor de autoaplicación mediante el almacenamiento sincronizable del navegador. La extensión usa memoria de sesión para recordar el uso del referido de Pimax.
 • activeTab — acceso temporal a la pestaña activa al interactuar con la extensión.
 • clipboardWrite — permite copiar códigos desde el menú de la extensión.
 
