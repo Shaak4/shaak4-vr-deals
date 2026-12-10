@@ -1,6 +1,6 @@
 La extensión usa Manifest V3 y declara estos permisos:
 
-• storage — guarda el interruptor de autoaplicación en chrome.storage.sync. Chrome puede sincronizarlo si el usuario tiene habilitada la sincronización.
+• storage — guarda el interruptor de autoaplicación en chrome.storage.sync. Chrome puede sincronizarlo si el usuario tiene habilitada la sincronización. El estado del aviso de Pimax se guarda por separado en memoria durante la sesión.
 • activeTab — permite acceso temporal a la pestaña activa al interactuar con la extensión. Está declarado, aunque el código incluido no usa ese permiso directamente.
 
 Acceso permanente a los siguientes sitios HTTPS, incluido el dominio principal y sus subdominios. El script se ejecuta tras la carga de la página y también en marcos que coincidan:
