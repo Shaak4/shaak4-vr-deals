@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Shaak4 VR Deals")]
 [assembly: AssemblyCompany("Shaak4 VR")]
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
 
 static class Setup
 {
@@ -63,7 +63,7 @@ static class Setup
             "Apoya al canal Shaak4. Si usas un código o enlace de afiliado, Shaak4 puede recibir una comisión o ventaja de creador.\r\n\r\n" +
             "Firefox · Abre la ficha de Mozilla Add-ons en Firefox. Revisa sus permisos y confirma allí con «Añadir a Firefox». Requiere conexión a Internet.\r\n\r\n" +
             "Chrome · Copia la edición 1.1.1 del ZIP. En las tiendas compatibles puede rellenar y pulsar «Aplicar» automáticamente. En Amazon y AliExpress muestra tarjetas de afiliado. El enlace se abre al pulsar la tarjeta. Consulta las pestañas para ver todos los permisos y enlaces.\r\n\r\n" +
-            "Para cargarla en Chrome, activa «Modo de desarrollador» en Extensiones, pulsa «Cargar descomprimida» y pega la ruta con Ctrl+V.\r\n\r\n" +
+            "Para cargarla en Chrome, activa «Modo de desarrollador» en Extensiones, pulsa «Cargar descomprimida» y pega la ruta con Ctrl+V. Al continuar con Chrome, el asistente copia esa ruta al portapapeles y abre la pestaña Extensiones.\r\n\r\n" +
             "El asistente se registra para tu usuario en Agregar o quitar programas. Desde allí podrás abrir el asistente de retirada y quitar la extensión desde el navegador.");
         AddTab(tabs, "Cupones y afiliados de Chrome", ReadResource("actividad.txt"));
         AddTab(tabs, "Permisos de Chrome", ReadResource("permisos.txt"));
@@ -122,14 +122,24 @@ static class Setup
                     PrepareChrome();
                 Register();
 
-                var instructions = new System.Collections.Generic.List<string>();
-                if (chrome.Checked)
-                    OpenSelected("chrome.exe", ChromePage,
-                        "Chrome: activa «Modo de desarrollador», pulsa «Cargar descomprimida» y usa «Copiar ruta de Chrome».", instructions);
+                var errors = new System.Collections.Generic.List<string>();
                 if (firefox.Checked)
-                    OpenSelected("firefox.exe", FirefoxPage,
-                        "Firefox: pulsa «Añadir a Firefox» en la ficha de Mozilla.", instructions);
-                MessageBox.Show(form, string.Join("\\r\\n\\r\\n", instructions), Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OpenSelected("firefox.exe", FirefoxPage, errors);
+                if (chrome.Checked)
+                {
+                    bool pathCopied = true;
+                    try { Clipboard.SetDataObject(Payload, true, 5, 80); }
+                    catch (System.Runtime.InteropServices.ExternalException) { pathCopied = false; }
+
+                    OpenSelected("chrome.exe", ChromePage, errors);
+                    selection.Text = pathCopied
+                        ? "Ruta copiada. En Chrome, activa Modo de desarrollador y pulsa Cargar descomprimida."
+                        : "En Chrome, activa Modo de desarrollador. Usa «Copiar ruta de Chrome» para recuperar la ruta.";
+                }
+                else
+                    selection.Text = "Confirma «Añadir a Firefox» en la ficha de Mozilla.";
+                if (errors.Count > 0)
+                    MessageBox.Show(form, string.Join("\\r\\n\\r\\n", errors), Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             });
             next.Enabled = false;
             next.BackColor = Color.FromArgb(255, 215, 83);
@@ -141,6 +151,7 @@ static class Setup
             };
             chrome.CheckedChanged += selectionChanged;
             firefox.CheckedChanged += selectionChanged;
+            AddButton(actions, "Abrir Extensiones en Chrome", () => Launch("chrome.exe", ChromePage));
             AddButton(actions, "Copiar ruta de Chrome", () => {
                 if (!File.Exists(Path.Combine(Payload, "manifest.json")))
                     throw new InvalidOperationException("Primero elige Chrome y pulsa «Continuar».");
@@ -176,16 +187,15 @@ static class Setup
         return card;
     }
 
-    static void OpenSelected(string browser, string url, string steps, System.Collections.Generic.List<string> instructions)
+    static void OpenSelected(string browser, string url, System.Collections.Generic.List<string> errors)
     {
         try
         {
             Launch(browser, url);
-            instructions.Add(steps);
         }
         catch (InvalidOperationException error)
         {
-            instructions.Add(error.Message + "\\r\\n" + steps);
+            errors.Add(error.Message);
         }
     }
 
@@ -212,11 +222,42 @@ static class Setup
 
     static void Launch(string browser, string url)
     {
-        try { Process.Start(new ProcessStartInfo(browser, url) { UseShellExecute = true }); }
+        try
+        {
+            bool chrome = browser == "chrome.exe";
+            string executable = chrome ? FindChrome() : browser;
+            Process.Start(new ProcessStartInfo(executable, url) {
+                UseShellExecute = !Path.IsPathRooted(executable)
+            });
+        }
         catch (System.ComponentModel.Win32Exception)
         {
             throw new InvalidOperationException("Abre esta dirección en " + browser.Replace(".exe", "") + ":\r\n" + url);
         }
+    }
+
+    static string FindChrome()
+    {
+        const string appPath = @"Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe";
+        foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            using (var key = hive.OpenSubKey(appPath))
+            {
+                string executable = key == null ? null : key.GetValue(null) as string;
+                if (executable != null && File.Exists(executable.Trim('"')))
+                    return executable.Trim('"');
+            }
+        }
+
+        foreach (var folder in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86,
+            Environment.SpecialFolder.LocalApplicationData })
+        {
+            string executable = Path.Combine(Environment.GetFolderPath(folder), @"Google\Chrome\Application\chrome.exe");
+            if (File.Exists(executable))
+                return executable;
+        }
+
+        return "chrome.exe";
     }
 
     static void Register()
@@ -229,7 +270,7 @@ static class Setup
         {
             key.SetValue("DisplayName", Name);
             key.SetValue("Publisher", "Shaak4 VR");
-            key.SetValue("DisplayVersion", "1.2.1");
+            key.SetValue("DisplayVersion", "1.2.2");
             key.SetValue("DisplayIcon", Installed);
             key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
