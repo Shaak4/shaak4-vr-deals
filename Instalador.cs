@@ -9,13 +9,13 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Shaak4 VR Deals")]
 [assembly: AssemblyCompany("Shaak4 VR")]
-[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyVersion("1.2.3.0")]
 
 static class Setup
 {
     const string Name = "Shaak4 VR Deals";
     const string FirefoxPage = "https://addons.mozilla.org/es-ES/firefox/addon/shaak4-vr-deals/";
-    const string ChromePage = "chrome://extensions";
+    const string ChromePage = "chrome://extensions/";
     const string RegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Shaak4VRDeals";
     static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Shaak4VRDealsSetup");
     static readonly string Payload = Path.Combine(Root, "extension");
@@ -126,20 +126,12 @@ static class Setup
                 if (firefox.Checked)
                     OpenSelected("firefox.exe", FirefoxPage, errors);
                 if (chrome.Checked)
-                {
-                    bool pathCopied = true;
-                    try { Clipboard.SetDataObject(Payload, true, 5, 80); }
-                    catch (System.Runtime.InteropServices.ExternalException) { pathCopied = false; }
-
-                    OpenSelected("chrome.exe", ChromePage, errors);
-                    selection.Text = pathCopied
-                        ? "Ruta copiada. En Chrome, activa Modo de desarrollador y pulsa Cargar descomprimida."
-                        : "En Chrome, activa Modo de desarrollador. Usa «Copiar ruta de Chrome» para recuperar la ruta.";
-                }
+                    ShowChromeGuide(form, errors);
+                else if (errors.Count > 0)
+                    MessageBox.Show(form, string.Join("\r\n\r\n", errors), Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 else
-                    selection.Text = "Confirma «Añadir a Firefox» en la ficha de Mozilla.";
-                if (errors.Count > 0)
-                    MessageBox.Show(form, string.Join("\\r\\n\\r\\n", errors), Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(form, "En la ficha de Mozilla, pulsa «Añadir a Firefox» y confirma los permisos.",
+                        Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
             });
             next.Enabled = false;
             next.BackColor = Color.FromArgb(255, 215, 83);
@@ -151,22 +143,88 @@ static class Setup
             };
             chrome.CheckedChanged += selectionChanged;
             firefox.CheckedChanged += selectionChanged;
-            AddButton(actions, "Abrir Extensiones en Chrome", () => Launch("chrome.exe", ChromePage));
+            AddButton(actions, "Guía de activación en Chrome", () => {
+                if (!File.Exists(Path.Combine(Payload, "manifest.json")))
+                    throw new InvalidOperationException("Primero marca Chrome y pulsa «Continuar».");
+                ShowChromeGuide(form, new System.Collections.Generic.List<string>());
+            });
             AddButton(actions, "Copiar ruta de Chrome", () => {
                 if (!File.Exists(Path.Combine(Payload, "manifest.json")))
                     throw new InvalidOperationException("Primero elige Chrome y pulsa «Continuar».");
-                Clipboard.SetText(Payload);
+                CopyChromePath();
             });
         }
         form.Controls.Add(actions);
         return form;
     }
 
+    static void ShowChromeGuide(Form owner, System.Collections.Generic.List<string> errors)
+    {
+        bool copied = true;
+        try { CopyChromePath(); }
+        catch (System.Runtime.InteropServices.ExternalException) { copied = false; }
+
+        OpenSelected("chrome.exe", ChromePage, errors);
+        using (var guide = CreateChromeGuide(copied, string.Join("\r\n", errors)))
+            guide.ShowDialog(owner);
+    }
+
+    static Form CreateChromeGuide(bool copied, string launchError)
+    {
+        var guide = new Form {
+            Text = "Cómo activar Shaak4 VR Deals en Chrome",
+            StartPosition = FormStartPosition.CenterParent, AutoScaleMode = AutoScaleMode.Dpi,
+            Font = new Font("Segoe UI", 10), ClientSize = new Size(720, 410),
+            MinimumSize = new Size(690, 440), MinimizeBox = false, MaximizeBox = false,
+            ShowInTaskbar = false
+        };
+        var layout = new TableLayoutPanel {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(18)
+        };
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        layout.Controls.Add(new RichTextBox {
+            Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Color.White,
+            DetectUrls = false,
+            Text = "1. Ve a la ventana de Chrome que abrió el asistente. Si no aparece, pulsa «Abrir Extensiones» abajo. También puedes escribir " + ChromePage + " en la barra de direcciones de Chrome y pulsar Intro.\r\n\r\n" +
+                "2. En la esquina superior derecha de Extensiones, activa «Modo de desarrollador».\r\n\r\n" +
+                "3. Arriba a la izquierda, pulsa «Cargar descomprimida».\r\n\r\n" +
+                "4. En la ventana de selección de carpeta, pega la ruta con Ctrl+V y pulsa «Seleccionar carpeta».\r\n\r\n" +
+                "5. Comprueba que aparece «Shaak4 VR Deals (Auto)» en la lista de extensiones."
+        }, 0, 0);
+        layout.Controls.Add(new TextBox {
+            Text = Payload, Dock = DockStyle.Fill, ReadOnly = true, AccessibleName = "Ruta de la extensión"
+        }, 0, 1);
+        var status = new Label {
+            Dock = DockStyle.Fill,
+            Text = (copied ? "Ruta copiada al portapapeles." : "Pulsa «Copiar ruta» o selecciona la ruta de arriba.") +
+                (string.IsNullOrEmpty(launchError) ? "" : "\r\n" + launchError)
+        };
+        layout.Controls.Add(status, 0, 2);
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        AddButton(buttons, "Abrir Extensiones", () => Launch("chrome.exe", ChromePage));
+        AddButton(buttons, "Copiar ruta", () => {
+            CopyChromePath();
+            status.Text = "Ruta copiada al portapapeles.";
+        });
+        guide.CancelButton = AddButton(buttons, "Cerrar guía", guide.Close);
+        layout.Controls.Add(buttons, 0, 3);
+        guide.Controls.Add(layout);
+        return guide;
+    }
+
+    static void CopyChromePath()
+    {
+        Clipboard.SetDataObject(Payload, true, 5, 80);
+    }
+
     static CheckBox BrowserCard(string name, string detail, string resource)
     {
         var card = new CheckBox {
             Appearance = Appearance.Button, Dock = DockStyle.Fill, Margin = new Padding(3, 5, 12, 4),
-            Text = name + "\\r\\n" + detail, AccessibleName = name, AccessibleDescription = detail,
+            Text = name + "\r\n" + detail, AccessibleName = name, AccessibleDescription = detail,
             Font = new Font("Segoe UI", 13, FontStyle.Bold), ImageAlign = ContentAlignment.MiddleLeft,
             TextAlign = ContentAlignment.MiddleLeft, TextImageRelation = TextImageRelation.ImageBeforeText,
             Padding = new Padding(18, 0, 10, 0), FlatStyle = FlatStyle.Flat,
@@ -181,7 +239,7 @@ static class Setup
         card.FlatAppearance.CheckedBackColor = Color.FromArgb(219, 234, 255);
         card.FlatAppearance.MouseOverBackColor = Color.FromArgb(232, 241, 252);
         card.CheckedChanged += (sender, args) => {
-            card.Text = (card.Checked ? "✓ " : "") + name + "\\r\\n" + detail;
+            card.Text = (card.Checked ? "✓ " : "") + name + "\r\n" + detail;
             card.FlatAppearance.BorderColor = card.Checked ? Color.FromArgb(32, 90, 177) : Color.FromArgb(170, 185, 203);
         };
         return card;
@@ -226,7 +284,8 @@ static class Setup
         {
             bool chrome = browser == "chrome.exe";
             string executable = chrome ? FindChrome() : browser;
-            Process.Start(new ProcessStartInfo(executable, url) {
+            string arguments = chrome && url == ChromePage ? "--new-window " + url : url;
+            Process.Start(new ProcessStartInfo(executable, arguments) {
                 UseShellExecute = !Path.IsPathRooted(executable)
             });
         }
@@ -270,7 +329,7 @@ static class Setup
         {
             key.SetValue("DisplayName", Name);
             key.SetValue("Publisher", "Shaak4 VR");
-            key.SetValue("DisplayVersion", "1.2.2");
+            key.SetValue("DisplayVersion", "1.2.3");
             key.SetValue("DisplayIcon", Installed);
             key.SetValue("UninstallString", "\"" + Installed + "\" --desinstalar");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
